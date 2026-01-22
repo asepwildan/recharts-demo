@@ -1,0 +1,117 @@
+/* Container utama */
+.stock-chart-container {
+  width: 100%;
+  padding: 20px;
+}
+
+/* Header Chart */
+.chart-header {
+  margin-bottom: 24px;
+  text-align: left;
+  padding-left: 20px;
+}
+
+.chart-title {
+  font-size: 16px;
+  color: #7d2e3d;
+  font-weight: 600;
+  margin: 0 0 12px 0;
+}
+
+.chart-value-wrapper {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.chart-value {
+  /* margin-left: 17px; */
+  font-size: 32px;
+  font-weight: 700;
+  color: #000;
+}
+
+/* Tabs Container */
+.tabs-container {
+  display: flex;
+  gap: 0;
+  overflow: hidden;
+  width: fit-content;
+  margin-bottom: 20px;
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.tab {
+  padding: 8px 16px;
+
+  background-color: white;
+  color: #4A4A4A;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  outline: none;
+  border-radius: 0;
+  border-top: 1px solid #ccc;
+  border-bottom: 1px solid #ccc;
+  border-left: 1px solid #ccc;
+
+}
+
+.tab:last-child {
+  border-right: 1px solid #ccc;
+  border-radius: 0 6px 6px 0;
+}
+
+.tab:first-child {
+  border-left: 1px solid #ccc;
+  border-radius: 6px 0 0 6px;
+}
+
+.tab:hover {
+  background-color: #f5f5f5;
+
+}
+
+.tab:focus {
+  outline: none;
+}
+
+.tab-active {
+  background-color: #8b4444;
+  color: white;
+}
+
+.tab-active:hover {
+  background-color: #8b4444;
+}
+
+
+/* Chart Wrapper */
+.chart-wrapper {
+  background: white;
+}
+
+/* Custom Tooltip */
+.custom-tooltip {
+  padding: 12px;
+  background-color: white;
+  border-radius: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  text-align: left;
+  color: #ffffff;
+  background-color: #7d2e3d;
+}
+
+.tooltip-value {
+  margin: 0;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.tooltip-date {
+  margin: 4px 0 0 0;
+  font-size: 12px;
+}
