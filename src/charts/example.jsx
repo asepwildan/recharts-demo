@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import { generateDailyData } from "./navDataGenerator";
 import {
   AreaChart,
@@ -9,7 +9,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { getLast30DaysData_Interval5, getLastNMonthsData } from "./helper";
+import { getLast30DaysData_Interval5, getLastNMonthsData, getYTDData, getBackwardYearlyData } from "./helper";
 import "./StockChart.css";
 import dayjs from "dayjs";
 const StockChart = () => {
@@ -37,6 +37,38 @@ const StockChart = () => {
         });
       case "1M":
         return getLast30DaysData_Interval5(allGeneratedData);
+      case "YTD":
+        return getYTDData(allGeneratedData)
+      case "1Y":
+        return getBackwardYearlyData({
+          years: 1,
+          intervalDays: 1,
+          chartData: allGeneratedData,
+          displayMode: 'dayInterval',
+          displayInterval: 20
+        });
+      case "3Y":
+        return getBackwardYearlyData({
+          years: 3,
+          intervalDays: 5,
+          chartData: allGeneratedData,
+          displayMode: 'dataInterval', 
+          displayInterval: 20
+        });
+      case "5Y":
+        return getBackwardYearlyData({
+          years: 5,
+          intervalDays: 5,
+          chartData: allGeneratedData,
+          displayMode: 'yearStart',
+        });
+      case "10Y":
+        return getBackwardYearlyData({
+          years: 10,
+          intervalDays: 10,
+          chartData: allGeneratedData,
+          displayMode: 'yearStart',
+        });
       default:
         return [];
     }
@@ -124,7 +156,7 @@ const StockChart = () => {
       <ResponsiveContainer width="100%" height={400} className="chart-wrapper">
         <AreaChart
           data={data}
-          margin={{ top: 10, right: 20, left: 10, bottom: 30 }}
+          margin={{ top: 10, right: 20, left: 20, bottom: 30 }}
         >
           <CartesianGrid
             strokeDasharray="0"
