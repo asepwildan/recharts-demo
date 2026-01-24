@@ -294,3 +294,152 @@ export const getBackwardYearlyData = ({
 
     return yearlyData;
 };
+
+
+const formatDisplayXaxisForAll = (dateString, dataIndex, totalYears, displayInterval) => {
+    const date = new Date(dateString);
+    const year = date.getFullYear();
+    const monthIndex = date.getMonth();
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    // ✅ Cek apakah index ini harus menampilkan label
+    if (dataIndex % displayInterval !== 0) {
+        return "";
+    }
+
+    // ✅ Format label berdasarkan total tahun
+    if (totalYears <= 2) {
+        return `${monthNames[monthIndex]} ${year}`;
+
+    } else if (totalYears <= 5) {
+        return `${monthNames[monthIndex]} ${year}`;
+
+    } else {
+        // >5 tahun: Tampilkan tahun saja
+        // ✅ SIMPLE FIX: Langsung tampilkan tahun tanpa cek bulan
+        return `${year}`;
+    }
+};
+
+
+// ========== MAIN FUNCTION: GET ALL DATA ==========
+export const getAllData = (chartData, options = {}) => {
+    const {
+        intervalDays = 10,      // Ambil data setiap berapa hari
+        maxDataPoints = 300,    // Maksimal berapa data points di chart
+        displayInterval = 10    // Tampilkan label setiap berapa data
+    } = options;
+
+    // ✅ STEP 1: Ambil tahun pertama dan terakhir
+    const firstYear = chartData[0]?.year;
+    const lastYear = chartData[chartData.length - 1]?.year;
+
+    if (!firstYear || !lastYear) return [];
+
+    const totalYears = lastYear - firstYear + 1;
+
+    // ✅ STEP 2: Kumpulkan semua data dengan sampling
+    const allData = [];
+    let dayCounter = 0;
+
+    chartData.forEach(yearData => {
+        yearData.months.forEach(monthData => {
+            monthData.days.forEach((dayData) => {
+                // Ambil data setiap intervalDays (misal setiap 30 hari)
+                if (dayCounter % intervalDays === 0) {
+                    allData.push({
+                        date: dayData.date,
+                        displayXaxis: "",
+                        value: dayData.value
+                    });
+                }
+                dayCounter++;
+            });
+        });
+    });
+
+    // ✅ STEP 3: Jika data masih terlalu banyak, sampling lagi
+    let sampledData = allData;
+    if (allData.length > maxDataPoints) {
+        sampledData = [];
+        const sampleInterval = Math.floor(allData.length / maxDataPoints);
+
+        for (let i = 0; i < allData.length; i += sampleInterval) {
+            sampledData.push(allData[i]);
+        }
+
+        // Pastikan data terakhir selalu ada
+        const lastData = allData[allData.length - 1];
+        if (sampledData[sampledData.length - 1].date !== lastData.date) {
+            sampledData.push(lastData);
+        }
+    }
+
+    // ✅ STEP 4: Format displayXaxis untuk setiap data
+    sampledData.forEach((item, index) => {
+        item.displayXaxis = formatDisplayXaxisForAll(
+            item.date,
+            index,
+            totalYears,
+            displayInterval
+        );
+    });
+
+    return sampledData;
+};
+
+
+// ========== ADAPTIVE FUNCTION: AUTO-ADJUST PARAMETERS ==========
+export const getAllDataAdaptive = (chartData) => {
+    // ✅ STEP 1: Hitung total tahun
+    const firstYear = chartData[0]?.year;
+    const lastYear = chartData[chartData.length - 1]?.year;
+
+    if (!firstYear || !lastYear) return [];
+
+    const totalYears = lastYear - firstYear + 1;
+
+    // ✅ STEP 2: Tentukan parameter berdasarkan total tahun
+    let intervalDays, maxDataPoints, displayInterval;
+
+    if (totalYears <= 2) {
+        // ========== 1-2 TAHUN: DATA DETAIL ==========
+        intervalDays = 7;       // Ambil data setiap 7 hari (weekly)
+        maxDataPoints = 104;    // ~2 tahun × 52 minggu
+        displayInterval = 8;    // Label setiap 8 data (~2 bulan sekali)
+        // Hasil: ~104 data points, ~13 labels
+        // Label: "Jan 2024", "Mar 2024", "May 2024", ...
+
+    } else if (totalYears <= 5) {
+        // ========== 3-5 TAHUN: DATA MEDIUM ==========
+        intervalDays = 15;      // Ambil data setiap 15 hari (bi-weekly)
+        maxDataPoints = 120;    // ~5 tahun × 24 data per tahun
+        displayInterval = 6;    // Label setiap 6 data (~quarter)
+        // Hasil: ~120 data points, ~20 labels
+        // Label: "Jan 2021", "Apr 2021", "Jul 2021", ...
+
+    } else if (totalYears <= 10) {
+        // ========== 6-10 TAHUN: DATA MONTHLY ==========
+        intervalDays = 30;      // Ambil data setiap 30 hari (monthly)
+        maxDataPoints = 120;    // ~10 tahun × 12 bulan
+        displayInterval = 10;   // Label setiap 10 data (~yearly)
+        // Hasil: ~120 data points, ~12 labels
+        // Label: "2016", "2017", "2018", ...
+
+    } else {
+        // ========== >10 TAHUN: DATA SPARSE ==========
+        intervalDays = 10;      // Ambil data setiap 60 hari (bi-monthly)
+        maxDataPoints = 350;    // Tetap 120 data max
+        displayInterval = 39;    // Label setiap 6 data (~yearly)
+        // Hasil: ~120 data points, ~20 labels
+        // Label: "2010", "2012", "2014", ...
+    }
+
+    // ✅ STEP 3: Panggil getAllData dengan parameter yang sudah ditentukan
+    return getAllData(chartData, {
+        intervalDays,
+        maxDataPoints,
+        displayInterval
+    });
+};

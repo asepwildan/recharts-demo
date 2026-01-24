@@ -9,7 +9,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { getLast30DaysData_Interval5, getLastNMonthsData, getYTDData, getBackwardYearlyData } from "./helper";
+import { getLast30DaysData_Interval5, getLastNMonthsData, getYTDData, getBackwardYearlyData, getAllDataAdaptive } from "./helper";
 import "./StockChart.css";
 import dayjs from "dayjs";
 const StockChart = () => {
@@ -52,13 +52,13 @@ const StockChart = () => {
           years: 3,
           intervalDays: 5,
           chartData: allGeneratedData,
-          displayMode: 'dataInterval', 
+          displayMode: 'dataInterval',
           displayInterval: 20
         });
       case "5Y":
         return getBackwardYearlyData({
           years: 5,
-          intervalDays: 5,
+          intervalDays: 10,
           chartData: allGeneratedData,
           displayMode: 'yearStart',
         });
@@ -69,6 +69,8 @@ const StockChart = () => {
           chartData: allGeneratedData,
           displayMode: 'yearStart',
         });
+      case "ALL":
+        return getAllDataAdaptive(allGeneratedData)
       default:
         return [];
     }
