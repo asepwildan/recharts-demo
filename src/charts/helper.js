@@ -4,7 +4,6 @@ function formatDisplayDay(dateString, index, totalDays) {
         "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
     ];
 
-
     if (index === 0 || index % 5 === 0 || index === totalDays - 1) {
         return `${monthNames[date.getMonth()]} ${date.getDate()}`;
     }
@@ -16,8 +15,6 @@ export function getLast30DaysData_Interval5(jsonData, endDate = new Date()) {
     const today = new Date(endDate);
     const thirtyDaysAgo = new Date(today);
     thirtyDaysAgo.setDate(today.getDate() - 30);
-
-
 
     const last30Days = [];
 
@@ -46,9 +43,6 @@ export function getLast30DaysData_Interval5(jsonData, endDate = new Date()) {
 
     return last30Days;
 }
-
-
-
 
 export function getLastNMonthsData(jsonData, options = {}) {
     const {
@@ -92,18 +86,14 @@ export function getLastNMonthsData(jsonData, options = {}) {
         });
     });
 
-
     allData.sort((a, b) => new Date(a.date) - new Date(b.date));
-
 
     const totalData = allData.length;
     const sampledData = [];
 
     if (totalData <= maxDataPoints) {
-
         sampledData.push(...allData);
     } else {
-
         const interval = totalData / maxDataPoints;
 
         for (let i = 0; i < maxDataPoints; i++) {
@@ -111,12 +101,10 @@ export function getLastNMonthsData(jsonData, options = {}) {
             sampledData.push(allData[index]);
         }
 
-
         if (sampledData[sampledData.length - 1].date !== allData[totalData - 1].date) {
             sampledData[sampledData.length - 1] = allData[totalData - 1];
         }
     }
-
 
     sampledData.forEach((item, index) => {
         item.displayXaxis = formatDisplayDay(item.date, index);
@@ -125,26 +113,21 @@ export function getLastNMonthsData(jsonData, options = {}) {
     return sampledData;
 }
 
-
-
 export const getYTDData = (chartData) => {
-    const today = new Date(); // Otomatis ambil tanggal sekarang
-    const currentYear = today.getFullYear(); // Otomatis ambil tahun sekarang
-    const startOfYear = new Date(currentYear, 0, 1); // 1 Januari tahun ini
+    const today = new Date();
+    const currentYear = today.getFullYear();
+    const startOfYear = new Date(currentYear, 0, 1);
 
-    // Cari data tahun sekarang (dinamis)
     const currentYearData = chartData.find(item => item.year === currentYear);
 
     if (!currentYearData) return [];
 
     const ytdData = [];
 
-    // Loop through bulan-bulan di tahun sekarang
     currentYearData.months.forEach(monthData => {
         monthData.days.forEach(dayData => {
             const dataDate = new Date(dayData.date);
 
-            // Cek apakah tanggal berada di antara 1 Jan dan hari ini
             if (dataDate >= startOfYear && dataDate <= today) {
                 ytdData.push({
                     date: dayData.date,
@@ -158,14 +141,6 @@ export const getYTDData = (chartData) => {
     return ytdData;
 }
 
-
-
-// const last3Months = getLastNMonthsData(allData, { months: 3 });
-// const last6Months = getLastNMonthsData(allData, { months: 6 });
-// const lastYear = getLastNMonthsData(allData, { months: 12 });
-
-
-// Helper function untuk format displayXaxis untuk data tahunan
 const formatDisplayXaxisYearly = (dateString, years, displayMode = 'auto', displayInterval = 1, dataIndex = 0) => {
     const date = new Date(dateString);
     const day = date.getDate();
@@ -173,9 +148,8 @@ const formatDisplayXaxisYearly = (dateString, years, displayMode = 'auto', displ
         "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     const month = monthNames[date.getMonth()];
     const year = date.getFullYear();
-    const monthIndex = date.getMonth(); // 0-11
+    const monthIndex = date.getMonth();
 
-    // Mode 'auto' - default behavior
     if (displayMode === 'auto') {
         if (years > 1) {
             if (day === 1) {
@@ -189,10 +163,8 @@ const formatDisplayXaxisYearly = (dateString, years, displayMode = 'auto', displ
         return "";
     }
 
-    // Mode 'monthStart' - tampilkan setiap awal bulan
     if (displayMode === 'monthStart') {
         if (day === 1) {
-            // Tampilkan setiap N bulan berdasarkan displayInterval
             if (monthIndex % displayInterval === 0) {
                 return years > 1 ? `${month} ${year}` : `${month}`;
             }
@@ -207,22 +179,20 @@ const formatDisplayXaxisYearly = (dateString, years, displayMode = 'auto', displ
         return "";
     }
 
-    // Mode 'dayInterval' - tampilkan setiap kelipatan index data
     if (displayMode === 'dayInterval') {
-        // Gunakan dataIndex untuk menentukan kelipatan, bukan day
         if (dataIndex % displayInterval === 0) {
             return years > 1 ? `${month} ${day} ${year}` : `${month} ${day}`;
         }
         return "";
     }
 
-    // Mode 'quarterStart' - tampilkan setiap awal quarter (Jan, Apr, Jul, Oct)
     if (displayMode === 'quarterStart') {
         if (day === 1 && [0, 3, 6, 9].includes(monthIndex)) {
             return years > 1 ? `${month} ${year}` : `${month}`;
         }
         return "";
     }
+
     if (displayMode === '3years') {
         if (day === 1 && [0, 3, 6, 9].includes(monthIndex)) {
             return years > 1 ? `${year}` : `${month}`;
@@ -231,7 +201,6 @@ const formatDisplayXaxisYearly = (dateString, years, displayMode = 'auto', displ
     }
 
     if (displayMode === 'yearStart') {
-
         if (monthIndex === 0) {
             return `${year}`;
         }
@@ -281,7 +250,6 @@ export const getBackwardYearlyData = ({
         });
     }
 
-    // Update displayXaxis berdasarkan index data yang sudah di-filter
     yearlyData.forEach((item, index) => {
         item.displayXaxis = formatDisplayXaxisYearly(
             item.date,
@@ -295,7 +263,6 @@ export const getBackwardYearlyData = ({
     return yearlyData;
 };
 
-
 const formatDisplayXaxisForAll = (dateString, dataIndex, totalYears, displayInterval) => {
     const date = new Date(dateString);
     const year = date.getFullYear();
@@ -303,35 +270,27 @@ const formatDisplayXaxisForAll = (dateString, dataIndex, totalYears, displayInte
     const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
         "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-    // ✅ Cek apakah index ini harus menampilkan label
     if (dataIndex % displayInterval !== 0) {
         return "";
     }
 
-    // ✅ Format label berdasarkan total tahun
     if (totalYears <= 2) {
         return `${monthNames[monthIndex]} ${year}`;
-
     } else if (totalYears <= 5) {
         return `${monthNames[monthIndex]} ${year}`;
-
     } else {
-        // >5 tahun: Tampilkan tahun saja
-        // ✅ SIMPLE FIX: Langsung tampilkan tahun tanpa cek bulan
         return `${year}`;
     }
 };
 
-
-// ========== MAIN FUNCTION: GET ALL DATA ==========
+// Get all data with sampling
 export const getAllData = (chartData, options = {}) => {
     const {
-        intervalDays = 10,      // Ambil data setiap berapa hari
-        maxDataPoints = 300,    // Maksimal berapa data points di chart
-        displayInterval = 10    // Tampilkan label setiap berapa data
+        intervalDays = 10,
+        maxDataPoints = 300,
+        displayInterval = 10
     } = options;
 
-    // ✅ STEP 1: Ambil tahun pertama dan terakhir
     const firstYear = chartData[0]?.year;
     const lastYear = chartData[chartData.length - 1]?.year;
 
@@ -339,14 +298,12 @@ export const getAllData = (chartData, options = {}) => {
 
     const totalYears = lastYear - firstYear + 1;
 
-    // ✅ STEP 2: Kumpulkan semua data dengan sampling
     const allData = [];
     let dayCounter = 0;
 
     chartData.forEach(yearData => {
         yearData.months.forEach(monthData => {
             monthData.days.forEach((dayData) => {
-                // Ambil data setiap intervalDays (misal setiap 30 hari)
                 if (dayCounter % intervalDays === 0) {
                     allData.push({
                         date: dayData.date,
@@ -359,7 +316,6 @@ export const getAllData = (chartData, options = {}) => {
         });
     });
 
-    // ✅ STEP 3: Jika data masih terlalu banyak, sampling lagi
     let sampledData = allData;
     if (allData.length > maxDataPoints) {
         sampledData = [];
@@ -369,14 +325,12 @@ export const getAllData = (chartData, options = {}) => {
             sampledData.push(allData[i]);
         }
 
-        // Pastikan data terakhir selalu ada
         const lastData = allData[allData.length - 1];
         if (sampledData[sampledData.length - 1].date !== lastData.date) {
             sampledData.push(lastData);
         }
     }
 
-    // ✅ STEP 4: Format displayXaxis untuk setiap data
     sampledData.forEach((item, index) => {
         item.displayXaxis = formatDisplayXaxisForAll(
             item.date,
@@ -389,10 +343,8 @@ export const getAllData = (chartData, options = {}) => {
     return sampledData;
 };
 
-
-// ========== ADAPTIVE FUNCTION: AUTO-ADJUST PARAMETERS ==========
+// Auto-adjust parameters based on total years
 export const getAllDataAdaptive = (chartData) => {
-    // ✅ STEP 1: Hitung total tahun
     const firstYear = chartData[0]?.year;
     const lastYear = chartData[chartData.length - 1]?.year;
 
@@ -400,46 +352,304 @@ export const getAllDataAdaptive = (chartData) => {
 
     const totalYears = lastYear - firstYear + 1;
 
-    // ✅ STEP 2: Tentukan parameter berdasarkan total tahun
     let intervalDays, maxDataPoints, displayInterval;
 
     if (totalYears <= 2) {
-        // ========== 1-2 TAHUN: DATA DETAIL ==========
-        intervalDays = 7;       // Ambil data setiap 7 hari (weekly)
-        maxDataPoints = 104;    // ~2 tahun × 52 minggu
-        displayInterval = 8;    // Label setiap 8 data (~2 bulan sekali)
-        // Hasil: ~104 data points, ~13 labels
-        // Label: "Jan 2024", "Mar 2024", "May 2024", ...
-
+        // 1-2 years: detailed data (weekly)
+        intervalDays = 7;
+        maxDataPoints = 104;
+        displayInterval = 8;
     } else if (totalYears <= 5) {
-        // ========== 3-5 TAHUN: DATA MEDIUM ==========
-        intervalDays = 15;      // Ambil data setiap 15 hari (bi-weekly)
-        maxDataPoints = 120;    // ~5 tahun × 24 data per tahun
-        displayInterval = 6;    // Label setiap 6 data (~quarter)
-        // Hasil: ~120 data points, ~20 labels
-        // Label: "Jan 2021", "Apr 2021", "Jul 2021", ...
-
+        // 3-5 years: medium data (bi-weekly)
+        intervalDays = 15;
+        maxDataPoints = 120;
+        displayInterval = 6;
     } else if (totalYears <= 10) {
-        // ========== 6-10 TAHUN: DATA MONTHLY ==========
-        intervalDays = 30;      // Ambil data setiap 30 hari (monthly)
-        maxDataPoints = 120;    // ~10 tahun × 12 bulan
-        displayInterval = 10;   // Label setiap 10 data (~yearly)
-        // Hasil: ~120 data points, ~12 labels
-        // Label: "2016", "2017", "2018", ...
-
+        // 6-10 years: monthly data
+        intervalDays = 30;
+        maxDataPoints = 120;
+        displayInterval = 10;
     } else {
-        // ========== >10 TAHUN: DATA SPARSE ==========
-        intervalDays = 10;      // Ambil data setiap 60 hari (bi-monthly)
-        maxDataPoints = 350;    // Tetap 120 data max
-        displayInterval = 39;    // Label setiap 6 data (~yearly)
-        // Hasil: ~120 data points, ~20 labels
-        // Label: "2010", "2012", "2014", ...
+        // >10 years: sparse data
+        intervalDays = 10;
+        maxDataPoints = 350;
+        displayInterval = 39;
     }
 
-    // ✅ STEP 3: Panggil getAllData dengan parameter yang sudah ditentukan
     return getAllData(chartData, {
         intervalDays,
         maxDataPoints,
         displayInterval
     });
+};
+
+// Filter data based on custom date range
+export const getCustomDateRangeData = (chartData, dateRange, options = {}) => {
+    const {
+        maxDataPoints = 60,
+        displayInterval = 5
+    } = options;
+
+    let fromDate = new Date(dateRange.from);
+    let toDate = new Date(dateRange.to);
+
+    if (isNaN(fromDate.getTime()) || isNaN(toDate.getTime())) {
+        return [];
+    }
+
+    // Normalize to date only (remove time)
+    fromDate.setHours(0, 0, 0, 0);
+    toDate.setHours(23, 59, 59, 999);
+
+    // If toDate is today, subtract 1 day
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const toDateOnly = new Date(toDate);
+    toDateOnly.setHours(0, 0, 0, 0);
+
+    if (toDateOnly.getTime() === today.getTime()) {
+        toDate.setDate(toDate.getDate() - 1);
+    }
+
+    const diffTime = Math.abs(toDate - fromDate);
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    const allData = [];
+
+    chartData.forEach(yearData => {
+        yearData.months.forEach(monthData => {
+            monthData.days.forEach(dayData => {
+                const dataDate = new Date(dayData.date);
+                dataDate.setHours(0, 0, 0, 0);
+
+                if (dataDate >= fromDate && dataDate <= toDate) {
+                    allData.push({
+                        date: dayData.date,
+                        displayXaxis: "",
+                        value: dayData.value
+                    });
+                }
+            });
+        });
+    });
+
+    allData.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+    let sampledData = allData;
+
+    if (allData.length > maxDataPoints) {
+        sampledData = [];
+        const sampleInterval = Math.floor(allData.length / maxDataPoints);
+
+        for (let i = 0; i < allData.length; i += sampleInterval) {
+            sampledData.push(allData[i]);
+        }
+
+        const lastData = allData[allData.length - 1];
+        if (sampledData[sampledData.length - 1].date !== lastData.date) {
+            sampledData.push(lastData);
+        }
+    }
+
+    sampledData.forEach((item, index) => {
+        item.displayXaxis = formatDisplayXaxisCustomRange(
+            item.date,
+            index,
+            diffDays,
+            displayInterval
+        );
+    });
+
+    return sampledData;
+};
+
+// Format display label for custom range
+const formatDisplayXaxisCustomRange = (dateString, dataIndex, diffDays, displayInterval) => {
+    const date = new Date(dateString);
+    const day = date.getDate();
+    const monthIndex = date.getMonth();
+    const year = date.getFullYear();
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    if (dataIndex % displayInterval !== 0) {
+        return "";
+    }
+
+    if (diffDays <= 7) {
+        return `${monthNames[monthIndex]} ${day}`;
+    } else if (diffDays <= 30) {
+        return `${monthNames[monthIndex]} ${day}`;
+    } else if (diffDays <= 90) {
+        return `${monthNames[monthIndex]} ${day}`;
+    } else if (diffDays <= 365) {
+        return `${monthNames[monthIndex]} ${year}`;
+    } else {
+        return `${monthNames[monthIndex]} ${year}`;
+    }
+};
+
+export const setMaxDataAndIntervalCustomDate = ({ from, to }) => {
+    const fromDate = new Date(from);
+    const toDate = new Date(to);
+    const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+    const diffDays = Math.floor((toDate - fromDate) / MS_PER_DAY) + 1;
+
+    let maxDataPoints, displayInterval;
+
+    // 1-7 days (weekly)
+    if (diffDays <= 10) {
+        maxDataPoints = diffDays;
+        displayInterval = 1;
+    }
+    // 8-14 days (bi-weekly)
+    else if (diffDays <= 16) {
+        maxDataPoints = diffDays;
+        displayInterval = 2;
+    }
+    // 15-30 days (monthly)
+    else if (diffDays <= 30) {
+        maxDataPoints = 30;
+        displayInterval = 5;
+    }
+    // 31-60 days (2 months)
+    else if (diffDays <= 60) {
+        maxDataPoints = 60;
+        displayInterval = 10;
+    }
+    // 61-90 days (3 months)
+    else if (diffDays <= 90) {
+        maxDataPoints = 60;
+        displayInterval = 10;
+    }
+    // 91-180 days (6 months)
+    else if (diffDays <= 180) {
+        maxDataPoints = 80;
+        displayInterval = 10;
+    }
+    // 181-365 days (1 year)
+    else if (diffDays <= 365) {
+        maxDataPoints = 100;
+        displayInterval = 12;
+    }
+    // 366-730 days (2 years)
+    else if (diffDays <= 730) {
+        maxDataPoints = 120;
+        displayInterval = 15;
+    }
+    // 731-1095 days (3 years)
+    else if (diffDays <= 1095) {
+        maxDataPoints = 120;
+        displayInterval = 15;
+    }
+    // 1096-1825 days (5 years)
+    else if (diffDays <= 1825) {
+        maxDataPoints = 120;
+        displayInterval = 15;
+    }
+    // 1826-3650 days (10 years)
+    else if (diffDays <= 3650) {
+        maxDataPoints = 120;
+        displayInterval = 12;
+    }
+    // 3651-5475 days (15 years)
+    else if (diffDays <= 5475) {
+        maxDataPoints = 120;
+        displayInterval = 12;
+    }
+    // 5476-7300 days (20 years)
+    else if (diffDays <= 7300) {
+        maxDataPoints = 120;
+        displayInterval = 12;
+    }
+    // >7300 days (>20 years)
+    else {
+        maxDataPoints = 150;
+        displayInterval = 15;
+    }
+
+    return { maxDataPoints, displayInterval };
+};
+
+// Get 1 day data (2 points: yesterday & today)
+export const get1DayData = (chartData) => {
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    const todayStr = today.toISOString().split('T')[0];
+    const yesterdayStr = yesterday.toISOString().split('T')[0];
+
+    const result = [];
+    let todayDataFound = false;
+    let yesterdayDataFound = false;
+
+    chartData.forEach(yearData => {
+        yearData.months.forEach(monthData => {
+            monthData.days.forEach(dayData => {
+                if (dayData.date === todayStr) {
+                    todayDataFound = true;
+                    result.push({
+                        date: dayData.date,
+                        value: dayData.value,
+                        displayXaxis: format1DLabel(dayData.date),
+                        isToday: true
+                    });
+                }
+                if (dayData.date === yesterdayStr) {
+                    yesterdayDataFound = true;
+                    result.push({
+                        date: dayData.date,
+                        value: dayData.value,
+                        displayXaxis: format1DLabel(dayData.date),
+                        isToday: false
+                    });
+                }
+            });
+        });
+    });
+
+    // If today's or yesterday's data not available, fetch last 2 available days
+    if (!todayDataFound || !yesterdayDataFound) {
+        return getLast2AvailableDays(chartData);
+    }
+
+    result.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+    return result;
+};
+
+// Get last 2 available days from database
+const getLast2AvailableDays = (chartData) => {
+    const allDays = [];
+
+    chartData.forEach(yearData => {
+        yearData.months.forEach(monthData => {
+            monthData.days.forEach(dayData => {
+                allDays.push({
+                    date: dayData.date,
+                    value: dayData.value,
+                    displayXaxis: format1DLabel(dayData.date)
+                });
+            });
+        });
+    });
+
+    allDays.sort((a, b) => new Date(a.date) - new Date(b.date));
+    const last2 = allDays.slice(-2);
+
+    return last2;
+};
+
+// Format label for 1D view
+const format1DLabel = (dateString) => {
+    const date = new Date(dateString);
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const day = date.getDate();
+    const month = monthNames[date.getMonth()];
+
+    return `${month} ${day}`;
 };

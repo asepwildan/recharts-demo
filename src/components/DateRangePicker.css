@@ -1,0 +1,253 @@
+.date-range-picker {
+    position: relative;
+    display: inline-block;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Pill Button Display */
+.date-display-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border: 1px solid #8b3a3a;
+    border-radius: 50px;
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+    color: #333;
+    transition: all 0.2s ease;
+}
+
+.date-display-pill:hover {
+    border-color: #8b3a3a;
+    box-shadow: 0 2px 8px rgba(139, 58, 58, 0.15);
+}
+
+.calendar-icon {
+    width: 18px;
+    height: 18px;
+    color: #8b3a3a;
+}
+
+/* Calendar Dropdown Container */
+.calendar-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    padding: 20px;
+    z-index: 1000;
+    min-width: 300px;
+}
+
+/* Override react-day-picker default styles */
+.rdp {
+    --rdp-cell-size: 40px;
+    --rdp-accent-color: #8b3a3a;
+    --rdp-background-color: #f5e6e6;
+    margin: 0;
+}
+
+.rdp-months {
+    justify-content: center;
+}
+
+.rdp-month {
+    width: 100%;
+}
+
+/* Caption / Header */
+.rdp-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 8px;
+    margin-bottom: 16px;
+}
+
+.rdp-caption-label {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+}
+
+/* Navigation Buttons */
+.rdp-nav {
+    display: flex;
+    gap: 8px;
+}
+
+.rdp-nav-button {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    transition: all 0.2s ease;
+}
+
+.rdp-nav-button:hover {
+    background: #f5f5f5;
+    color: #8b3a3a;
+}
+
+/* Table Layout */
+.rdp-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* Weekday Headers */
+.rdp-head-cell {
+    font-size: 12px;
+    font-weight: 500;
+    color: #999;
+    text-transform: uppercase;
+    padding-bottom: 12px;
+    text-align: center;
+}
+
+/* Day Cells */
+.rdp-cell {
+    text-align: center;
+    padding: 2px;
+}
+
+.rdp-day {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #333;
+    transition: all 0.15s ease;
+}
+
+.rdp-day:hover:not(.rdp-day-selected):not(.rdp-day-range-middle) {
+    background: #f5f5f5;
+}
+
+.select-display-default {
+    min-width: 170px;
+    line-height: 10px;
+}
+
+.my-today {
+    position: relative;
+    font-weight: bold;
+    /* opsional, sesuaikan */
+    color: #8b3a3a;
+}
+
+.my-today::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 4px;
+    background-color: #8b3a3a;
+    /* warna merah, sesuaikan */
+    border-radius: 50%;
+}
+
+/* Outside Days (previous/next month) */
+.rdp-day-outside {
+    color: #ccc;
+}
+
+/* Today */
+.rdp-day-today {
+    font-weight: 600;
+    border: 2px solid #8b3a3a;
+}
+
+/* Selected Range Start & End */
+.rdp-day-range-start,
+.rdp-day-range-end {
+    background: #8b3a3a !important;
+    color: white !important;
+    border-radius: 8px;
+}
+
+/* Selected Range Middle */
+.rdp-day-range-middle {
+    background: #f5e6e6 !important;
+    color: #8b3a3a !important;
+    border-radius: 0;
+}
+
+/* Range visual connection */
+.rdp-day-range-start {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+.rdp-day-range-end {
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+}
+
+/* Single day selected (start = end) */
+.rdp-day-range-start.rdp-day-range-end {
+    border-radius: 8px !important;
+}
+
+/* Action Buttons */
+.calendar-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.btn-cancel {
+    background: transparent;
+    border: none;
+    color: #8b3a3a;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.btn-cancel:hover {
+    background: #fef5f5;
+}
+
+.btn-apply {
+    background: #8b3a3a;
+    border: none;
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 10px 24px;
+    border-radius: 50px;
+    transition: all 0.2s ease;
+}
+
+.btn-apply:hover:not(:disabled) {
+    background: #7a3333;
+    box-shadow: 0 2px 8px rgba(139, 58, 58, 0.3);
+}
+
+.btn-apply:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}

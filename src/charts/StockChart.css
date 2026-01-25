@@ -31,6 +31,17 @@
   color: #000;
 }
 
+.demo-container {
+  /* min-width: 250px; */
+  margin-bottom: 20px;
+}
+
+.timeframes-container {
+  display: flex;
+  gap: 16px;
+
+}
+
 /* Tabs Container */
 .tabs-container {
   display: flex;
@@ -114,4 +125,117 @@
 .tooltip-date {
   margin: 4px 0 0 0;
   font-size: 12px;
+}
+
+/* ========== 1D INFO CARDS ========== */
+.one-day-info {
+  margin-bottom: 24px;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 12px;
+}
+
+.info-cards {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.info-card {
+  flex: 1;
+  min-width: 140px;
+  padding: 20px;
+  background: white;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.info-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.info-card.current {
+  border: 2px solid #7d2e3d;
+  background: #fff5f7;
+}
+
+.info-card.change {
+  font-weight: bold;
+}
+
+.info-card.change.positive {
+  background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+  border: 2px solid #28a745;
+}
+
+.info-card.change.negative {
+  background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+  border: 2px solid #dc3545;
+}
+
+.info-card .label {
+  font-size: 11px;
+  color: #666;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.info-card .value {
+  font-size: 22px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 6px;
+  font-family: 'Inter', -apple-system, sans-serif;
+}
+
+.info-card.change.positive .value {
+  color: #28a745;
+}
+
+.info-card.change.negative .value {
+  color: #dc3545;
+}
+
+.info-card .date,
+.info-card .percentage {
+  font-size: 13px;
+  color: #666;
+  font-weight: 500;
+}
+
+.info-card.change .percentage {
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.arrow {
+  font-size: 28px;
+  color: #7d2e3d;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .info-cards {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .arrow {
+    transform: rotate(90deg);
+    margin: 8px 0;
+  }
+
+  .info-card {
+    width: 100%;
+    min-width: unset;
+  }
 }
