@@ -383,7 +383,6 @@ export const getAllDataAdaptive = (chartData) => {
     });
 };
 
-// Filter data based on custom date range
 export const getCustomDateRangeData = (chartData, dateRange, options = {}) => {
     const {
         maxDataPoints = 60,
@@ -401,12 +400,23 @@ export const getCustomDateRangeData = (chartData, dateRange, options = {}) => {
     fromDate.setHours(0, 0, 0, 0);
     toDate.setHours(23, 59, 59, 999);
 
+    // ✅ DETEKSI SINGLE DATE: Jika from dan to sama
+    const fromDateOnly = new Date(dateRange.from);
+    fromDateOnly.setHours(0, 0, 0, 0);
+
+    const toDateOnly = new Date(dateRange.to);
+    toDateOnly.setHours(0, 0, 0, 0);
+
+    const isSingleDate = fromDateOnly.getTime() === toDateOnly.getTime();
+
+    if (isSingleDate) {
+        console.log("Single date selected:", fromDateOnly.toISOString().split('T')[0]);
+        return getSingleDateData(chartData, fromDateOnly);
+    }
+
     // If toDate is today, subtract 1 day
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-
-    const toDateOnly = new Date(toDate);
-    toDateOnly.setHours(0, 0, 0, 0);
 
     if (toDateOnly.getTime() === today.getTime()) {
         toDate.setDate(toDate.getDate() - 1);
@@ -464,6 +474,68 @@ export const getCustomDateRangeData = (chartData, dateRange, options = {}) => {
     return sampledData;
 };
 
+// ✅ FUNGSI BARU: Handle Single Date Selection
+const getSingleDateData = (chartData, selectedDate) => {
+    const selectedDateStr = selectedDate.toISOString().split('T')[0];
+
+    // Hitung tanggal sebelum dan sesudah
+    const beforeDate = new Date(selectedDate);
+    beforeDate.setDate(beforeDate.getDate() - 1);
+    const beforeDateStr = beforeDate.toISOString().split('T')[0];
+
+    const afterDate = new Date(selectedDate);
+    afterDate.setDate(afterDate.getDate() + 1);
+    const afterDateStr = afterDate.toISOString().split('T')[0];
+
+    console.log("Looking for dates:", beforeDateStr, selectedDateStr, afterDateStr);
+
+    const result = [];
+
+    // Cari 3 data: before, selected, after
+    chartData.forEach(yearData => {
+        yearData.months.forEach(monthData => {
+            monthData.days.forEach(dayData => {
+                if (dayData.date === beforeDateStr ||
+                    dayData.date === selectedDateStr ||
+                    dayData.date === afterDateStr) {
+                    result.push({
+                        date: dayData.date,
+                        displayXaxis: "",
+                        value: dayData.value,
+                        isSelected: dayData.date === selectedDateStr
+                    });
+                }
+            });
+        });
+    });
+
+    // Sort berdasarkan tanggal
+    result.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+    // ✅ Set displayXaxis hanya untuk tanggal yang dipilih (index 1)
+    result.forEach((item, index) => {
+        if (item.isSelected) {
+            item.displayXaxis = formatSingleDateLabel(item.date);
+        } else {
+            item.displayXaxis = "";
+        }
+    });
+
+    console.log("Single date result:", result);
+    return result;
+};
+
+// Helper: Format label untuk single date
+const formatSingleDateLabel = (dateString) => {
+    const date = new Date(dateString);
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const day = date.getDate();
+    const month = monthNames[date.getMonth()];
+
+    return `${month} ${day}`;
+};
+
 // Format display label for custom range
 const formatDisplayXaxisCustomRange = (dateString, dataIndex, diffDays, displayInterval) => {
     const date = new Date(dateString);
@@ -493,11 +565,21 @@ const formatDisplayXaxisCustomRange = (dateString, dataIndex, diffDays, displayI
 export const setMaxDataAndIntervalCustomDate = ({ from, to }) => {
     const fromDate = new Date(from);
     const toDate = new Date(to);
+    console.log("FROM", from);
+    console.log("to", to);
     const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
     const diffDays = Math.floor((toDate - fromDate) / MS_PER_DAY) + 1;
+    console.log("difdays", diffDays);
 
     let maxDataPoints, displayInterval;
+
+    // ✅ Handle single date (diffDays = 0 atau 1)
+    if (diffDays <= 1) {
+        maxDataPoints = 3;    // 3 data points (before, selected, after)
+        displayInterval = 2;  // Label hanya di tengah (index 1)
+        return { maxDataPoints, displayInterval };
+    }
 
     // 1-7 days (weekly)
     if (diffDays <= 10) {
@@ -572,6 +654,8 @@ export const setMaxDataAndIntervalCustomDate = ({ from, to }) => {
 
     return { maxDataPoints, displayInterval };
 };
+
+
 
 // Get 1 day data (2 points: yesterday & today)
 export const get1DayData = (chartData) => {
